@@ -1,6 +1,7 @@
 import logging
 import os
 
+from markupsafe import Markup
 from pyramid.config import Configurator
 from pyramid.config import PHASE3_CONFIG
 from pyramid.interfaces import ISessionFactory
@@ -10,6 +11,7 @@ from pyramid.settings import aslist
 from atramhasis.audit import parse_origins_setting
 from atramhasis.renderers import json_renderer_verbose
 from atramhasis.utils import parse_json_setting
+from atramhasis.utils import sanitize_html
 
 LOG = logging.getLogger(__name__)
 
@@ -45,6 +47,7 @@ def includeme(config):
     settings["pyramid_openapi3.enable_response_validation"] = False
     configure_session(config)
     config.include("pyramid_jinja2")
+    add_jinja2_filters(config)
     config.include("pyramid_tm")
     config.add_static_view("static", "static", cache_max_age=3600)
     config.add_renderer("csv", "atramhasis.renderers.CSVRenderer")
@@ -61,6 +64,27 @@ def includeme(config):
     config.add_translation_dirs("atramhasis:locale/")
 
     config.scan()
+
+
+def html_filter(value):
+    if value is None:
+        return ""
+    return Markup(sanitize_html(str(value)))
+
+
+def add_jinja2_filters(config):
+    """
+    Register the jinja2 filters the atramhasis templates rely on.
+
+    Done in code because a ``jinja2.filters`` setting in the ini file replaces
+    the default one.
+    """
+
+    def register():
+        env = config.get_jinja2_environment()
+        env.filters["sanitize_html"] = html_filter
+
+    config.action(None, register, order=999)
 
 
 def configure_session(config):

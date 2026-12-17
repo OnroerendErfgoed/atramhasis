@@ -22,6 +22,7 @@ from atramhasis.utils import internal_providers_only
 from atramhasis.utils import label_sort
 from atramhasis.utils import provider_is_external
 from atramhasis.utils import safe_get_by_uri
+from atramhasis.utils import sanitize_html
 from atramhasis.utils import update_last_visited_concepts
 
 
@@ -362,3 +363,21 @@ class MockProvider:
 
     def get_metadata(self):
         return self._metadata
+
+
+class TestSanitizeHtml:
+    def test_strips_disallowed_html(self):
+        value = '<script>alert(1)</script><img src=x onerror="alert(1)">text'
+        assert sanitize_html(value) == "alert(1)text"
+
+    def test_keeps_allowed_tags(self):
+        value = '<strong>a</strong> <em>b</em> <a href="https://example.com">c</a>'
+        assert sanitize_html(value) == value
+
+    def test_strips_event_handlers_from_allowed_tags(self):
+        value = '<a href="https://example.com" onclick="alert(1)">c</a>'
+        assert sanitize_html(value) == '<a href="https://example.com">c</a>'
+
+    def test_non_string_is_returned_unchanged(self):
+        assert sanitize_html(None) is None
+        assert sanitize_html(5) == 5

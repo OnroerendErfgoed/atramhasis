@@ -4,13 +4,13 @@ Module that validates incoming JSON.
 
 import copy
 
-import bleach
 import colander
 from language_tags import tags
 from skosprovider_sqlalchemy.models import Language
 from sqlalchemy.exc import NoResultFound
 
 from atramhasis.errors import ValidationError
+from atramhasis.utils import sanitize_html
 from atramhasis.data.models import IDGenerationStrategy
 
 
@@ -44,12 +44,8 @@ def html_preparer(value):
     :param value: The value to be cleaned.
     :rtype: str
     """
-    try:
-        return bleach.clean(value, tags=["strong", "em", "a"], strip=True)
-    except TypeError:
-        # Trying to clean a non-string
-        # Ignore for now so it can be caught later on
-        return value
+    # Non-strings are returned as is so they can be caught later on.
+    return sanitize_html(value)
 
 
 class Note(colander.MappingSchema):

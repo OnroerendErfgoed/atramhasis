@@ -14,6 +14,9 @@ from skosprovider.exceptions import ProviderUnavailableException
 from skosprovider.providers import DictionaryProvider
 from skosprovider_sqlalchemy.models import Concept
 from skosprovider_sqlalchemy.models import ConceptScheme
+from skosprovider_sqlalchemy.models import Note
+from skosprovider_sqlalchemy.models import Source
+from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 from webtest import TestApp
 
@@ -221,6 +224,46 @@ class TestHtmlFunctional:
             res.text.count(f"<span><strong>{escaped}</strong> <em>(en)</em></span>")
             == 4
         )
+
+    def _add_unsanitized_note_and_source(self, thing):
+        # Bypass the REST validators, like import_file does.
+        thing.notes.append(
+            Note(
+                note='<strong>bold</strong><script>alert("note")</script>',
+                notetype_id="definition",
+                language_id="en",
+            )
+        )
+        thing.sources.append(
+            Source(citation='<em>cite</em><img src=x onerror="alert(1)">')
+        )
+
+    def _assert_sanitized(self, text):
+        assert '<script>alert("note")</script>' not in text
+        assert 'onerror="alert(1)"' not in text
+        assert "<strong>bold</strong>" in text
+        assert "<em>cite</em>" in text
+
+    def test_concept_notes_and_sources_are_sanitized(self, testapp, db_session):
+        concept = db_session.scalars(
+            select(Concept).filter_by(conceptscheme_id=1, concept_id="1")
+        ).one()
+        self._add_unsanitized_note_and_source(concept)
+        db_session.flush()
+
+        res = testapp.get(
+            "/conceptschemes/TREES/c/1", headers=self._get_default_headers()
+        )
+        assert "200 OK" == res.status
+        self._assert_sanitized(res.text)
+
+    def test_conceptscheme_notes_and_sources_are_sanitized(self, testapp, db_session):
+        self._add_unsanitized_note_and_source(db_session.get(ConceptScheme, 1))
+        db_session.flush()
+
+        res = testapp.get("/conceptschemes/TREES", headers=self._get_default_headers())
+        assert "200 OK" == res.status
+        self._assert_sanitized(res.text)
 
 
 class TestCsvFunctional:
