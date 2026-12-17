@@ -79,7 +79,6 @@ class TestHealth:
         result = health(request)
         assert result == {
             "status": "ok",
-            "version": "3.1.1",
             "checks": {"database": True},
         }
         assert request.response.status_int == 200
@@ -92,7 +91,6 @@ class TestHealth:
         result = health(request)
         assert result == {
             "status": "unhealthy",
-            "version": "3.1.1",
             "checks": {"database": False},
         }
         assert request.response.status_int == 503
@@ -107,10 +105,35 @@ class TestHealth:
         result = health(request)
         assert result == {
             "status": "maintenance",
-            "version": "3.1.1",
             "checks": {},
         }
         assert request.response.status_int == 503
+
+    @patch("atramhasis.views.health.version", return_value="3.1.1")
+    def test_health_shows_version_when_enabled(self, mock_version, request_factory):
+        request = request_factory(settings={"atramhasis.health.show_version": "true"})
+        request.db = MagicMock()
+        result = health(request)
+        assert result == {
+            "status": "ok",
+            "version": "3.1.1",
+            "checks": {"database": True},
+        }
+
+    @patch("atramhasis.views.health.version", return_value="3.1.1")
+    def test_health_maintenance_shows_version_when_enabled(
+        self, mock_version, tmp_path, request_factory
+    ):
+        maintenance_file = tmp_path / "maintenance.txt"
+        maintenance_file.write_text("maintenance")
+        request = request_factory(
+            settings={
+                "atramhasis.maintenance_file": str(maintenance_file),
+                "atramhasis.health.show_version": "true",
+            }
+        )
+        result = health(request)
+        assert result == {"status": "maintenance", "version": "3.1.1", "checks": {}}
 
 
 class TestIsMaintenanceMode:

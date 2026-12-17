@@ -64,7 +64,7 @@
                 <h3>{% trans %}notes{% endtrans %}</h3>
                 {%- for note in concept.notes %}
                   <li lang="{{ note.language }}">
-                    <strong>{{ note.notetype_id|capitalize }}</strong> <em>({{ note.language }})</em>: {{ note.note|safe }}
+                    <strong>{{ note.notetype_id|capitalize }}</strong> <em>({{ note.language }})</em>: {{ note.note|sanitize_html }}
                   </li>
                 {%- endfor %}
               {% endif %}
@@ -75,7 +75,7 @@
               <h3>{% trans %}sources{% endtrans %}</h3>
               {%- for source in concept.sources %}
                 <li>
-                  {{ source.citation|safe }}
+                  {{ source.citation|sanitize_html }}
                 </li>
               {%- endfor %}
             {% endif %}

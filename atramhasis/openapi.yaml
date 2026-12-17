@@ -909,8 +909,8 @@ paths:
   /health:
     get:
       summary: Aggregate health check.
-      description: Health endpoint for humans and dashboards. Includes version
-        info and deeper checks.
+      description: Health endpoint for humans and dashboards. Includes deeper
+        checks, and the version when atramhasis.health.show_version is enabled.
       tags:
         - Health
       responses:
@@ -1518,6 +1518,7 @@ components:
             - maintenance
         version:
           type: string
+          description: Only present when atramhasis.health.show_version is enabled.
         checks:
           $ref: '#/components/schemas/HealthChecks'
     Error:

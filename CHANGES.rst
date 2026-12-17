@@ -1,3 +1,14 @@
+4.1.2 (unreleased)
+------------------
+
+🐛 Bugs
+
+- Sanitize notes and sources on the public HTML pages, also for data loaded with ``import_file`` #1189
+
+✨ Enhancements
+
+- ``/health`` only shows the Atramhasis version when ``atramhasis.health.show_version`` is enabled #1189
+
 4.1.1 (17-12-2026)
 ------------------
 
