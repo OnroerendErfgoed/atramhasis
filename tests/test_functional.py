@@ -196,6 +196,32 @@ class TestHtmlFunctional:
             )
             assert "technisch probleem" in res.text
 
+    def test_concept_labels_are_escaped(self, testapp):
+        payload = '<img src=x onerror="alert(1)">'
+        concept = copy.deepcopy(_JSON_VALUE)
+        concept["labels"] = [
+            {"type": label_type, "language": "en", "label": payload}
+            for label_type in ("prefLabel", "altLabel", "hiddenLabel", "sortLabel")
+        ]
+        res = testapp.post_json(
+            "/conceptschemes/TREES/c",
+            headers={"Accept": "application/json"},
+            params=concept,
+        )
+        assert "201 Created" == res.status
+
+        res = testapp.get(
+            f"/conceptschemes/TREES/c/{res.json['id']}",
+            headers=self._get_default_headers(),
+        )
+        assert "200 OK" == res.status
+        assert payload not in res.text
+        escaped = "&lt;img src=x onerror=&#34;alert(1)&#34;&gt;"
+        assert (
+            res.text.count(f"<span><strong>{escaped}</strong> <em>(en)</em></span>")
+            == 4
+        )
+
 
 class TestCsvFunctional:
     def test_get_csv(self, testapp):

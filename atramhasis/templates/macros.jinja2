@@ -81,6 +81,12 @@
   </div>
 {% endmacro %}
 
+{% macro _label_list(items) %}
+  {%- for label in items -%}
+    <span><strong>{{ label.label }}</strong> <em>({{ label.language }})</em></span>{% if not loop.last %}, {% endif %}
+  {%- endfor -%}
+{% endmacro %}
+
 {% macro print_labels(labels) %}
   {%- set pref = [] %}
   {%- set alt = [] %}
@@ -88,37 +94,37 @@
   {%- set sort = [] %}
   {%- for label in labels %}
     {%- if label.type == 'prefLabel' or label.labeltype_id == 'prefLabel' %}
-      {% do pref.append('<span><strong>' ~ label.label ~ '</strong> <em>(' ~ label.language ~ ')</em></span>') %}
+      {%- do pref.append(label) %}
     {%- elif label.type == 'altLabel' or label.labeltype_id == 'altLabel' %}
-      {%- do alt.append('<span><strong>' ~ label.label ~ '</strong> <em>(' ~ label.language ~ ')</em></span>')  %}
+      {%- do alt.append(label) %}
     {%- elif label.type == 'hiddenLabel' or label.labeltype_id == 'hiddenLabel' %}
-      {%- do hidden.append('<span><strong>' ~ label.label ~ '</strong> <em>(' ~ label.language ~ ')</em></span>')  %}
+      {%- do hidden.append(label) %}
     {%- elif label.type == 'sortLabel' or label.labeltype_id == 'sortLabel' %}
-      {%- do sort.append('<span><strong>' ~ label.label ~ '</strong> <em>(' ~ label.language ~ ')</em></span>')  %}
+      {%- do sort.append(label) %}
     {%- endif %}
   {%- endfor %}
   {%- if pref|length > 0 %}
     <dt>{% trans %}labels{% endtrans %}</dt>
     <dd>
-      {{ pref | join(', ') | safe }}
+      {{ _label_list(pref) }}
     </dd>
   {%- endif %}
   {%- if alt|length > 0 %}
     <dt>{% trans %}altLabel{% endtrans %}</dt>
     <dd>
-      {{ alt | join(', ') | safe }}
+      {{ _label_list(alt) }}
     </dd>
   {%- endif %}
   {%- if hidden|length > 0 %}
     <dt>{% trans %}hiddenLabel{% endtrans %}</dt>
     <dd>
-      {{ hidden | join(', ') | safe }}
+      {{ _label_list(hidden) }}
     </dd>
   {%- endif %}
   {%- if sort|length > 0 %}
     <dt>{% trans %}sortLabel{% endtrans %}</dt>
     <dd>
-      {{ sort | join(', ') | safe }}
+      {{ _label_list(sort) }}
     </dd>
   {%- endif %}
 {% endmacro %}

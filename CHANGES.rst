@@ -1,3 +1,10 @@
+4.1.1 (unreleased)
+------------------
+
+🐛 Bugs
+
+- Escape concept and conceptscheme labels on the public HTML pages (reported by kta1kri)
+
 4.1.0 (03-11-2026)
 ------------------
 
