@@ -14,10 +14,19 @@ import logging
 import os
 from importlib.metadata import version
 
+from pyramid.settings import asbool
 from pyramid.view import view_config
 from sqlalchemy import text
 
 log = logging.getLogger(__name__)
+
+
+def _with_version(request, result):
+    """Add the atramhasis version when ``atramhasis.health.show_version`` is on."""
+    settings = request.registry.settings
+    if asbool(settings.get("atramhasis.health.show_version", False)):
+        result["version"] = version("atramhasis")
+    return result
 
 
 def _is_maintenance_mode(request):
@@ -70,17 +79,14 @@ def health(request):
     """
     Aggregate health endpoint for humans and dashboards.
 
-    Includes version info and deeper checks.
+    Includes deeper checks, and the version if
+    ``atramhasis.health.show_version`` is enabled.
     """
     maintenance = _is_maintenance_mode(request)
 
     if maintenance:
         request.response.status_int = 503
-        return {
-            "status": "maintenance",
-            "version": version("atramhasis"),
-            "checks": {},
-        }
+        return _with_version(request, {"status": "maintenance", "checks": {}})
 
     db_ok = _check_db(request)
     overall = "ok" if db_ok else "unhealthy"
@@ -88,8 +94,4 @@ def health(request):
     if not db_ok:
         request.response.status_int = 503
 
-    return {
-        "status": overall,
-        "version": version("atramhasis"),
-        "checks": {"database": db_ok},
-    }
+    return _with_version(request, {"status": overall, "checks": {"database": db_ok}})

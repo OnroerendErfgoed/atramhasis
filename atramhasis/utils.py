@@ -8,6 +8,7 @@ import json
 import logging
 from collections import deque
 
+import bleach
 from pyramid.httpexceptions import HTTPMethodNotAllowed
 from skosprovider.exceptions import ProviderUnavailableException
 from skosprovider.skos import Collection
@@ -25,6 +26,19 @@ from sqlalchemy.orm import sessionmaker
 from atramhasis.data.models import Provider
 
 log = logging.getLogger(__name__)
+
+ALLOWED_HTML_TAGS = ["strong", "em", "a"]
+
+
+def sanitize_html(value):
+    """
+    Strip all html from a value except a few harmless tags.
+
+    Non-string values are returned unchanged.
+    """
+    if not isinstance(value, str):
+        return value
+    return bleach.clean(value, tags=ALLOWED_HTML_TAGS, strip=True)
 
 
 def parse_json_setting(settings, key):
