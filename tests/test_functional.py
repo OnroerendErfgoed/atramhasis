@@ -14,6 +14,7 @@ from skosprovider.exceptions import ProviderUnavailableException
 from skosprovider.providers import DictionaryProvider
 from skosprovider_sqlalchemy.models import Concept
 from skosprovider_sqlalchemy.models import ConceptScheme
+from skosprovider_sqlalchemy.models import Language
 from skosprovider_sqlalchemy.models import Note
 from skosprovider_sqlalchemy.models import Source
 from sqlalchemy import select
@@ -695,6 +696,16 @@ class TestRestFunctional:
         res = testapp.delete("/languages/de", headers=self._get_default_headers())
         assert "200 OK" == res.status
         assert "application/json" in res.headers["Content-Type"]
+
+    def test_delete_language_in_use(self, testapp, db_session):
+        res = testapp.delete(
+            "/languages/nl", headers=self._get_default_headers(), status=409
+        )
+        assert res.json["message"] == (
+            "Language nl is still in use, preventing operation"
+        )
+        assert "urn:x-skosprovider:trees" in res.json["referenced_in"]
+        assert db_session.get(Language, "nl") is not None
 
     def test_delete_language_not_found(self, testapp):
         res = testapp.delete(
