@@ -187,6 +187,21 @@ class TestHtmlFunctional:
         )
         assert "niet gevonden" in res.text
 
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/conceptschemes/EXTERNAL",
+            "/conceptschemes/EXTERNAL/c",
+            "/conceptschemes/EXTERNAL/c/1",
+        ],
+    )
+    def test_external_provider_has_no_html_pages(self, testapp, path):
+        json_res = testapp.get(path, headers={"Accept": "application/json"})
+        assert json_res.status_int == 200
+
+        res = testapp.get(path, headers=self._get_default_headers(), status=404)
+        assert "text/html" in res.headers["Content-Type"]
+
     def test_exception_page(self, testapp):
         with mock.patch(
             "atramhasis.views.views.get_public_conceptschemes",
@@ -914,7 +929,7 @@ class TestRestFunctional:
         response = testapp.get(
             url="/providers", headers=self._get_default_headers(), status=200
         )
-        assert 7 == len(response.json)
+        assert 8 == len(response.json)
         response = testapp.get(
             url="/providers?subject=biology",
             headers=self._get_default_headers(),
