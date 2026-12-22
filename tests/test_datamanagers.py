@@ -12,6 +12,7 @@ from skosprovider_sqlalchemy.models import Language
 from skosprovider_sqlalchemy.models import Match
 from sqlalchemy import event
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.exc import NoResultFound
 
 from atramhasis.data.datamanagers import AuditManager
@@ -145,6 +146,12 @@ class TestSkosManager:
             skos_manager.get_next_cid(1, IDGenerationStrategy.MANUAL)
 
 
+def test_conceptscheme_uri_is_required(db_session):
+    db_session.add(ConceptScheme(uri=None))
+    with pytest.raises(IntegrityError):
+        db_session.flush()
+
+
 class TestLanguagesManager:
     def test_get(self, language_manager):
         res = language_manager.get("nl")
@@ -270,7 +277,10 @@ class TestCountsManager:
 class TestProviderDataManager:
     def test_get_provider_by_id(self, db_session, provider_data_manager):
         provider = Provider(
-            id="a", conceptscheme=ConceptScheme(), uri_pattern="u-p", meta={}
+            id="a",
+            conceptscheme=ConceptScheme(uri="urn:x-test:a"),
+            uri_pattern="u-p",
+            meta={},
         )
         db_session.add(provider)
         db_session.flush()
@@ -284,7 +294,10 @@ class TestProviderDataManager:
 
     def test_get_all_providers(self, db_session, provider_data_manager):
         provider = Provider(
-            id="a", conceptscheme=ConceptScheme(), uri_pattern="u-p", meta={}
+            id="a",
+            conceptscheme=ConceptScheme(uri="urn:x-test:a"),
+            uri_pattern="u-p",
+            meta={},
         )
         db_session.add(provider)
         db_session.flush()
