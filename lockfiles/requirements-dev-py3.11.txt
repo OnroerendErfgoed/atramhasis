@@ -32,7 +32,7 @@ decorator==5.2.1
     # via dogpile-cache
 distlib==0.4.4
     # via virtualenv
-docutils==0.22.4
+docutils==0.23.1
     # via sphinx
 dogpile-cache==1.5.0
     # via atramhasis (pyproject.toml)
