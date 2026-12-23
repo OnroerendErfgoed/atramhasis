@@ -448,6 +448,10 @@ paths:
                 $ref: "#/components/schemas/Language"
         404:
           description: The language was not found in this instance.
+        409:
+          description: The language could not be deleted because it is still in use.
+            The response body will contain a message and a list of :term:`URI`'s of
+            the conceptschemes that use this language.
 
   /labeltypes:
     get:
