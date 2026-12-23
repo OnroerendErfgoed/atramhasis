@@ -78,7 +78,7 @@
             highlight
             class="w-full"
             :ui="{
-              link: 'min-h-11 rounded-lg px-3 text-sm text-primary-50/82 hover:bg-primary-200/10 hover:text-white focus-visible:bg-primary-200/10 focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200/70 data-[active=true]:bg-primary-200/22 data-[active=true]:text-white data-[disabled=true]:cursor-not-allowed data-[disabled=true]:bg-transparent data-[disabled=true]:text-primary-100/38 [&_svg]:text-current [&_.iconify]:text-current [&_svg]:opacity-90 [&_.iconify]:opacity-90 data-[active=true]:[&_svg]:opacity-100 data-[active=true]:[&_.iconify]:opacity-100 data-[disabled=true]:[&_svg]:opacity-55 data-[disabled=true]:[&_.iconify]:opacity-55',
+              link: 'min-h-11 rounded-lg px-3 text-sm text-primary-50/82 hover:bg-primary-200/10 hover:text-white focus-visible:bg-primary-200/10 focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200/70 data-active:bg-primary-200/22 data-active:font-semibold data-active:text-white data-[disabled=true]:cursor-not-allowed data-[disabled=true]:bg-transparent data-[disabled=true]:text-primary-100/38 [&_svg]:text-current [&_.iconify]:text-current [&_svg]:opacity-90 [&_.iconify]:opacity-90 data-active:[&_svg]:opacity-100 data-active:[&_.iconify]:opacity-100 data-[disabled=true]:[&_svg]:opacity-55 data-[disabled=true]:[&_.iconify]:opacity-55',
               label: 'px-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary-100/42',
               content: 'border border-primary-100/14 bg-primary-950/75',
               childLink:
@@ -194,6 +194,7 @@ const navigationItems = computed<NavigationMenuItem[][]>(() => [
       label: t('overview.nav.conceptschemes'),
       icon: 'i-lucide-book-marked',
       to: { name: 'AdminConceptschemes' },
+      active: route.name === 'AdminConceptschemes' || route.name === 'AdminConceptscheme',
     },
     {
       label: t('overview.nav.providers'),
