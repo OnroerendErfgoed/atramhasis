@@ -11,7 +11,7 @@ var SAFE_PATH = /^\/[A-Za-z0-9\-._~%/]*$/;
  * Returns null for anything that is not a plain same-origin http(s) path,
  * so values read from the DOM can never become a javascript: or external url.
  */
-function toSameOriginUrl(value, keepQuery) {
+function toSameOriginUrl(value) {
   if (!value) {
     return null;
   }
@@ -28,11 +28,7 @@ function toSameOriginUrl(value, keepQuery) {
   ) {
     return null;
   }
-  var url = window.location.origin + parsedUrl.pathname;
-  if (keepQuery) {
-    url += parsedUrl.search + parsedUrl.hash;
-  }
-  return url;
+  return window.location.origin + parsedUrl.pathname;
 }
 
 function setSchemeUrls(baseurl) {
@@ -40,7 +36,7 @@ function setSchemeUrls(baseurl) {
   if (!form) {
     return;
   }
-  var action = toSameOriginUrl(baseurl, false);
+  var action = toSameOriginUrl(baseurl);
   if (action) {
     form.setAttribute('action', action);
   } else {
@@ -54,17 +50,6 @@ function getUrlVar(key) {
 }
 
 function initApp() {
-  // Mobile menu: navigate to the selected page (same origin only).
-  var mobileMenu = document.getElementById('mobile-menu-select');
-  if (mobileMenu) {
-    mobileMenu.addEventListener('change', function () {
-      var url = toSameOriginUrl(mobileMenu.value, true);
-      if (url) {
-        window.location.assign(url);
-      }
-    });
-  }
-
   // Set form action for label search form, on startup and value change.
   var scheme = document.getElementById('scheme');
   if (scheme) {
