@@ -107,6 +107,15 @@ class AtramhasisView:
                 value = None  # pragma: no cover
         return value
 
+    def get_internal_provider(self, scheme_id):
+        """
+        External providers have no HTML pages, so they are reported as not found.
+        """
+        provider = self.skos_registry.get_provider(scheme_id)
+        if not provider or provider_is_external(provider):
+            raise ConceptSchemeNotFoundException(scheme_id)
+        return provider
+
     @view_config(name="favicon.ico")
     def favicon_view(self):
         """
@@ -147,9 +156,7 @@ class AtramhasisView:
 
         scheme_id = self.request.matchdict["scheme_id"]
 
-        provider = self.request.skos_registry.get_provider(scheme_id)
-        if provider is False:
-            raise ConceptSchemeNotFoundException(scheme_id)
+        provider = self.get_internal_provider(scheme_id)
 
         conceptscheme = provider.concept_scheme
         if "atramhasis.force_display_label_language" in provider.metadata:
@@ -174,7 +181,6 @@ class AtramhasisView:
             "conceptscheme": scheme,
             "conceptschemes": conceptschemes,
             "locale": locale,
-            "show_tree": not provider_is_external(provider),
         }
 
     @audit
@@ -198,12 +204,10 @@ class AtramhasisView:
 
         scheme_id = self.request.matchdict["scheme_id"]
         c_id = self.request.matchdict["c_id"]
-        provider = self.request.skos_registry.get_provider(scheme_id)
+        provider = self.get_internal_provider(scheme_id)
         label = self._read_request_param("label")
         requested_type = self._read_request_param("type")
 
-        if not provider:
-            raise ConceptSchemeNotFoundException(scheme_id)
         if "atramhasis.force_display_label_language" in provider.metadata:
             locale = provider.metadata["atramhasis.force_display_label_language"]
         else:
@@ -232,7 +236,6 @@ class AtramhasisView:
                 "locale": locale,
                 "type": requested_type,
                 "label": label,
-                "show_tree": not provider_is_external(provider),
             }
         except NoResultFound:
             raise ConceptNotFoundException(c_id)
@@ -259,32 +262,30 @@ class AtramhasisView:
         scheme_id = self.request.matchdict["scheme_id"]
         label = self._read_request_param("label")
         requested_type = self._read_request_param("type")
-        provider = self.skos_registry.get_provider(scheme_id)
-        if provider:
-            if "atramhasis.force_display_label_language" in provider.metadata:
-                locale = provider.metadata["atramhasis.force_display_label_language"]
-            else:
-                locale = self.request.locale_name
-            if label is not None:
-                concepts = provider.find(
-                    {"label": label, "type": requested_type},
-                    language=locale,
-                    sort="label",
-                )
-            elif (label is None) and (requested_type is not None):
-                concepts = provider.find(
-                    {"type": requested_type}, language=locale, sort="label"
-                )
-            else:
-                concepts = provider.get_all(language=locale, sort="label")
-            return {
-                "concepts": concepts,
-                "scheme_id": scheme_id,
-                "conceptschemes": conceptschemes,
-                "type": requested_type,
-                "label": label,
-            }
-        return Response(content_type="text/plain", status_int=404)
+        provider = self.get_internal_provider(scheme_id)
+        if "atramhasis.force_display_label_language" in provider.metadata:
+            locale = provider.metadata["atramhasis.force_display_label_language"]
+        else:
+            locale = self.request.locale_name
+        if label is not None:
+            concepts = provider.find(
+                {"label": label, "type": requested_type},
+                language=locale,
+                sort="label",
+            )
+        elif (label is None) and (requested_type is not None):
+            concepts = provider.find(
+                {"type": requested_type}, language=locale, sort="label"
+            )
+        else:
+            concepts = provider.get_all(language=locale, sort="label")
+        return {
+            "concepts": concepts,
+            "scheme_id": scheme_id,
+            "conceptschemes": conceptschemes,
+            "type": requested_type,
+            "label": label,
+        }
 
     @view_config(route_name="locale")
     def set_locale_cookie(self):

@@ -394,8 +394,8 @@ class TestSearchResultView:
         view_request.matchdict["scheme_id"] = "GG"
         view_request.params = MultiDict()
         atramhasisview = AtramhasisView(view_request)
-        info = atramhasisview.search_result()
-        assert info.status_int == 404
+        with pytest.raises(ConceptSchemeNotFoundException):
+            atramhasisview.search_result()
 
 
 class TestCsvView:

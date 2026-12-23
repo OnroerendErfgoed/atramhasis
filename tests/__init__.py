@@ -55,6 +55,11 @@ def create_registry(request):
         [data.larch, data.chestnut, data.species],
         concept_scheme=ConceptScheme("http://id.trees.org"),
     )
+    external = DictionaryProvider(
+        {"id": "EXTERNAL", "default_language": "nl", "subject": ["external"]},
+        [data.larch, data.chestnut, data.species],
+        concept_scheme=ConceptScheme("http://id.external.org"),
+    )
     missing_label = SQLAlchemyProvider(
         {"id": "MISSING_LABEL", "conceptscheme_id": 9}, request.db
     )
@@ -72,6 +77,7 @@ def create_registry(request):
     registry.register_provider(styles)
     registry.register_provider(materials)
     registry.register_provider(test)
+    registry.register_provider(external)
     registry.register_provider(missing_label)
     registry.register_provider(manual_ids)
 
