@@ -14,7 +14,7 @@
 # `mise tasks` lists everything below.
 
 [tools]
-# Python 3.11 is one of the versions the CI matrix tests (3.10 - 3.13); the
+# Python 3.11 is one of the versions the CI matrix tests (3.11 - 3.13); the
 # lockfile used by setup:backend:dependencies must match this version.
 python = "3.11"
 uv = "latest"

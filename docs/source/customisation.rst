@@ -19,7 +19,7 @@ Creating your own project
 Requirements
 ------------
 
-*   Python 3.9+
+*   Python 3.11+
 *   Node.js
 *   pnpm
 
