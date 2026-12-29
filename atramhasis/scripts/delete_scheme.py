@@ -19,27 +19,25 @@ def delete_scheme(session, scheme_id):
         concept_id = row[0]
         delete_concept(concept_id, session)
 
-    session.execute(
-        text(
-            f"delete from note where note.id in"
-            f"(select note_id from conceptscheme_note "
-            f"where conceptscheme_id={scheme_id})"
+    for child in ("label", "note", "source"):
+        child_ids = (
+            session.execute(
+                text(
+                    f"select {child}_id from conceptscheme_{child} "
+                    f"where conceptscheme_id={scheme_id}"
+                )
+            )
+            .scalars()
+            .all()
         )
-    )
-    session.execute(
-        text(
-            f"delete from source where source.id in"
-            f"(select source_id from conceptscheme_source "
-            f"where conceptscheme_id={scheme_id})"
+        # The foreign key to the child has no cascade: unlink before deleting.
+        session.execute(
+            text(
+                f"delete from conceptscheme_{child} where conceptscheme_id={scheme_id}"
+            )
         )
-    )
-    session.execute(
-        text(
-            f"delete from label where label.id in"
-            f"(select label_id from conceptscheme_label "
-            f"where conceptscheme_id={scheme_id})"
-        )
-    )
+        for child_id in child_ids:
+            session.execute(text(f"delete from {child} where id={child_id}"))
     session.execute(text(f"delete from conceptscheme where id = {scheme_id}"))
 
 
