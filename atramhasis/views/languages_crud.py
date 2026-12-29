@@ -6,6 +6,7 @@ from sqlalchemy.exc import NoResultFound
 
 from atramhasis.errors import LanguageNotFoundException
 from atramhasis.errors import ValidationError
+from atramhasis.protected_resources import ProtectedResourceException
 from atramhasis.validators import LanguageTag
 from atramhasis.validators import languagetag_validator
 
@@ -101,12 +102,19 @@ class LanguagesCrud:
         Delete an existing language
 
         :raises atramhasis.errors.LanguageNotFoundException: If the language can't be found
+        :raises atramhasis.protected_resources.ProtectedResourceException: If the
+            language is still in use
         """
         l_id = self.request.matchdict["l_id"]
         try:
             language = self.languages_manager.get(l_id)
         except NoResultFound:
             raise LanguageNotFoundException(l_id)
+        used_by = self.languages_manager.get_conceptscheme_uris_using(l_id)
+        if used_by:
+            raise ProtectedResourceException(
+                f"Language {l_id} is still in use, preventing operation", used_by
+            )
         self.languages_manager.delete(language)
 
         self.request.response.status = "200"

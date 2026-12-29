@@ -7,9 +7,11 @@ from unittest.mock import patch
 import pytest
 from skosprovider_sqlalchemy.models import Concept
 from skosprovider_sqlalchemy.models import ConceptScheme
+from skosprovider_sqlalchemy.models import Label
 from skosprovider_sqlalchemy.models import LabelType
 from skosprovider_sqlalchemy.models import Language
 from skosprovider_sqlalchemy.models import Match
+from skosprovider_sqlalchemy.models import Note
 from sqlalchemy import event
 from sqlalchemy import select
 from sqlalchemy.exc import NoResultFound
@@ -160,6 +162,52 @@ class TestLanguagesManager:
         language_manager.delete(language)
         with pytest.raises(NoResultFound):
             language_manager.get("en")
+
+    @pytest.mark.parametrize(
+        "conceptscheme_content, concept_content",
+        [
+            ({"labels": [Label("Etikett", language_id="de")]}, {}),
+            ({"notes": [Note("Notiz", "note", "de")]}, {}),
+            ({}, {"labels": [Label("Etikett", language_id="de")]}),
+            ({}, {"notes": [Note("Notiz", "note", "de")]}),
+        ],
+    )
+    def test_get_conceptscheme_uris_using(
+        self, language_manager, db_session, conceptscheme_content, concept_content
+    ):
+        conceptscheme = ConceptScheme(uri="urn:x-test:german", **conceptscheme_content)
+        concept = Concept(
+            concept_id="1", conceptscheme=conceptscheme, **concept_content
+        )
+        db_session.add_all([conceptscheme, concept])
+        db_session.flush()
+
+        assert language_manager.get_conceptscheme_uris_using("de") == [
+            "urn:x-test:german"
+        ]
+
+    def test_get_conceptscheme_uris_using_conceptscheme_language(
+        self, language_manager, db_session
+    ):
+        conceptscheme = ConceptScheme(
+            uri="urn:x-test:german", languages=[db_session.get(Language, "de")]
+        )
+        db_session.add(conceptscheme)
+        db_session.flush()
+
+        assert language_manager.get_conceptscheme_uris_using("de") == [
+            "urn:x-test:german"
+        ]
+
+    def test_get_conceptscheme_uris_using_ignores_orphans(
+        self, language_manager, db_session
+    ):
+        db_session.add_all(
+            [Label("Etikett", language_id="de"), Note("Notiz", "note", "de")]
+        )
+        db_session.flush()
+
+        assert language_manager.get_conceptscheme_uris_using("de") == []
 
     def test_get_all(self, language_manager):
         res = language_manager.get_all()

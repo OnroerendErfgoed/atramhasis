@@ -20,6 +20,7 @@ from skosprovider_sqlalchemy.models import LabelType
 from skosprovider_sqlalchemy.models import Language
 from skosprovider_sqlalchemy.models import Match
 from skosprovider_sqlalchemy.models import MatchType
+from skosprovider_sqlalchemy.models import Note
 from skosprovider_sqlalchemy.models import Thing
 from skosprovider_sqlalchemy.models import collection_concept
 from skosprovider_sqlalchemy.models import concept_hierarchy_concept
@@ -385,6 +386,41 @@ class LanguagesManager(DataManager):
         self.session.add(language)
         self.session.flush()
         return language
+
+    def get_conceptscheme_uris_using(self, language_id):
+        """
+        Find the conceptschemes that use a language, themselves or in their concepts.
+
+        :param language_id: id of the language
+        :return: sorted list of conceptscheme uris
+        """
+        used_by_thing = (
+            select(Thing.id)
+            .where(Thing.conceptscheme_id == ConceptScheme.id)
+            .where(
+                sa.or_(
+                    Thing.labels.any(Label.language_id == language_id),
+                    Thing.notes.any(Note.language_id == language_id),
+                )
+            )
+            .exists()
+        )
+        return (
+            self.session.execute(
+                select(ConceptScheme.uri)
+                .where(
+                    sa.or_(
+                        ConceptScheme.labels.any(Label.language_id == language_id),
+                        ConceptScheme.notes.any(Note.language_id == language_id),
+                        ConceptScheme.languages.any(Language.id == language_id),
+                        used_by_thing,
+                    )
+                )
+                .order_by(ConceptScheme.uri)
+            )
+            .scalars()
+            .all()
+        )
 
     def delete(self, language):
         """
